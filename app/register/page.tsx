@@ -9,6 +9,9 @@ import { useAuth } from "@/components/AuthProvider";
 import { btnPrimary, inputCls, labelCls } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
+// Absolute frontend origin for OAuth return (relative "/" would resolve to the API origin :5000).
+const FRONTEND_ORIGIN = process.env.NEXT_PUBLIC_FRONTEND_URL || "http://localhost:3000";
+
 export default function RegisterPage() {
   const router = useRouter();
   const { refresh } = useAuth();
@@ -25,7 +28,7 @@ export default function RegisterPage() {
     setError("");
     setGoogleBusy(true);
     try {
-      const res = await signIn.social({ provider: "google", callbackURL: "/" });
+      const res = await signIn.social({ provider: "google", callbackURL: `${FRONTEND_ORIGIN}/` });
       if (res.error) {
         setError(res.error.message || "Google sign-up could not be started. Please try email registration.");
         setGoogleBusy(false);

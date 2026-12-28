@@ -10,6 +10,9 @@ import { dashboardPath } from "@/lib/utils";
 import { apiGet } from "@/lib/api";
 import type { ApiResponse, User } from "@/lib/types";
 
+// Absolute frontend origin for OAuth return (relative "/" would resolve to the API origin :5000).
+const FRONTEND_ORIGIN = process.env.NEXT_PUBLIC_FRONTEND_URL || "http://localhost:3000";
+
 function LoginInner() {
   const router = useRouter();
   const sp = useSearchParams();
@@ -24,7 +27,7 @@ function LoginInner() {
     setError("");
     setGoogleBusy(true);
     try {
-      const res = await signIn.social({ provider: "google", callbackURL: "/" });
+      const res = await signIn.social({ provider: "google", callbackURL: `${FRONTEND_ORIGIN}/` });
       if (res.error) {
         setError(res.error.message || "Google sign-in could not be started. Please try email login.");
         setGoogleBusy(false);
