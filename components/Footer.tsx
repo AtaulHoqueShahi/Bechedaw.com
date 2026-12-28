@@ -3,9 +3,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { Mail, MapPin, Phone, Tag } from "lucide-react";
 
-const FacebookIcon = () => (<svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.3-3.4 3.5V11H8.5v3H11v7h2.5z" /></svg>);
-const InstagramIcon = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="0.6" fill="currentColor" /></svg>);
-const LinkedinIcon = () => (<svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.4 2.6 4.4 6V21h-4v-5.5c0-1.3 0-3-1.9-3s-2.2 1.4-2.2 2.9V21H9z" /></svg>);
+const FacebookIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" className="h-4 w-4 shrink-0 fill-current" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.3-3.4 3.5V11H8.5v3H11v7h2.5z" /></svg>);
+const InstagramIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4 shrink-0" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="0.6" fill="currentColor" /></svg>);
+const LinkedinIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" className="h-4 w-4 shrink-0 fill-current" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.4 2.6 4.4 6V21h-4v-5.5c0-1.3 0-3-1.9-3s-2.2 1.4-2.2 2.9V21H9z" /></svg>);
 import { toast } from "sonner";
 
 export default function Footer() {
@@ -30,7 +30,7 @@ export default function Footer() {
           <div className="mt-4 flex gap-2">
             <Social href="https://facebook.com" label="Facebook"><FacebookIcon /></Social>
             <Social href="https://x.com" label="X">
-              <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true"><path d="M18.9 2.1h3.4l-7.4 8.5 8.7 11.3h-6.8l-5.3-6.9-6.1 6.9H2l7.9-9.1L1.5 2.1h7l4.8 6.3 5.6-6.3zm-1.2 17.8h1.9L7.4 4H5.4l12.3 15.9z" /></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" className="h-4 w-4 shrink-0 fill-current" aria-hidden="true"><path d="M18.9 2.1h3.4l-7.4 8.5 8.7 11.3h-6.8l-5.3-6.9-6.1 6.9H2l7.9-9.1L1.5 2.1h7l4.8 6.3 5.6-6.3zm-1.2 17.8h1.9L7.4 4H5.4l12.3 15.9z" /></svg>
             </Social>
             <Social href="https://instagram.com" label="Instagram"><InstagramIcon /></Social>
             <Social href="https://linkedin.com" label="LinkedIn"><LinkedinIcon /></Social>
@@ -74,7 +74,7 @@ export default function Footer() {
   );
 }
 function Social({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
-  return <a href={href} target="_blank" rel="noreferrer" aria-label={label} className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-slate-300 transition hover:bg-teal-600 hover:text-white">{children}</a>;
+  return <a href={href} target="_blank" rel="noreferrer" aria-label={label} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-800 text-slate-300 transition hover:bg-teal-600 hover:text-white">{children}</a>;
 }
 function FLink({ href, children }: { href: string; children: React.ReactNode }) {
   return <Link href={href} className="text-slate-400 transition hover:text-teal-300">{children}</Link>;
