@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bechedaw Web (`web/`)
 
-## Getting Started
+Next.js **16.5.3** (App Router) + React **19.3.1** + TypeScript +
+Tailwind CSS **v4** storefront and dashboards for Bechedaw.com.
+Full documentation: [`../FRONTEND_REFERENCE.md`](../FRONTEND_REFERENCE.md)
+(routes, auth/session handling, upload component) and
+[`../BACKEND_API_REFERENCE.md`](../BACKEND_API_REFERENCE.md) (API).
 
-First, run the development server:
+> Tailwind v4 note: styles use `@import "tailwindcss"` in
+> `app/globals.css`, compiled by `@tailwindcss/postcss`
+> (`postcss.config.mjs`). There is no Tailwind v3 config — if the site
+> ever renders unstyled, check this PostCSS wiring first.
+
+## Installation & development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd web
+npm install
+cp .env.example .env.local
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Required | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | yes | API origin, e.g. `http://localhost:5000` (`/api` appended automatically) |
+| `NEXT_PUBLIC_AUTH_URL` | recommended | Better Auth origin; defaults to the API URL |
+| `NEXT_PUBLIC_FRONTEND_URL` | optional | Absolute frontend origin used as the post-Google-OAuth return URL; defaults to `http://localhost:3000`. Must be in the backend's `TRUSTED_ORIGINS` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+All variables are browser-visible by design — never add secrets here
+(Stripe, ImgBB, and Gemini keys live only in the backend).
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run lint` | ESLint (0 errors expected) |
+| `npx tsc --noEmit` | TypeScript check |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Main routes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Public: `/`, `/listings`, `/listings/[id]`, `/categories`, `/about`,
+`/contact`, `/terms`, `/login`, `/register`, `/become-seller`,
+`/payment/success`, `/payment/cancelled`, `/unauthorized`, 404 page.
 
-## Deploy on Vercel
+Dashboards (route-guarded; backend enforces authorization):
+buyer `/dashboard/user/*` (orders, wishlist, reviews, profile,
+become-seller), seller `/dashboard/seller/*` (listings CRUD, sales,
+purchases, profile), admin `/dashboard/admin/*` (users, sellers,
+listings, categories, orders, transactions, reviews).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Authentication & backend connection
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Better Auth React client (`lib/auth-client.ts`, JWT plugin); session
+  cookie + JWT bearer via the centralized client in `lib/api.ts`.
+- `components/AuthProvider.tsx` loads the backend profile
+  (`GET /api/users/me`) and **never clears the session on API errors**,
+  so refreshes and Stripe redirects keep the user signed in.
+- Login/Register include **Continue with Google** (existing Better Auth
+  client, absolute frontend `callbackURL`); Google sign-up always
+  creates a buyer account.
+- Listing/profile images upload through the backend
+  (`POST /api/uploads/image` → ImgBB) via `components/ImageUpload.tsx`
+  (preview, progress, remove); forms store the returned URLs.
+
+## Deployment
+
+Set `NEXT_PUBLIC_API_URL`/`NEXT_PUBLIC_AUTH_URL` to the deployed API
+origin and `NEXT_PUBLIC_FRONTEND_URL` to the deployed web origin, then
+`npm run build && npm start` (or deploy to Vercel). The backend's
+`FRONTEND_URL`/`TRUSTED_ORIGINS` must include this origin for CORS,
+Better Auth redirects, and Stripe return URLs.
