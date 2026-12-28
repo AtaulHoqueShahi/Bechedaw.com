@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import { ShoppingBag, Store } from "lucide-react";
-import { signUp } from "@/lib/auth-client";
+import { signIn, signUp } from "@/lib/auth-client";
 import { useAuth } from "@/components/AuthProvider";
 import { btnPrimary, inputCls, labelCls } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,24 @@ export default function RegisterPage() {
   const [image, setImage] = useState("");
   const [type, setType] = useState<"buyer" | "seller">("buyer");
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
   const [error, setError] = useState("");
+
+  async function googleLogin() {
+    setError("");
+    setGoogleBusy(true);
+    try {
+      const res = await signIn.social({ provider: "google", callbackURL: "/" });
+      if (res.error) {
+        setError(res.error.message || "Google sign-up could not be started. Please try email registration.");
+        setGoogleBusy(false);
+      }
+      // On success Better Auth redirects the browser to Google, then back as a normal buyer account.
+    } catch {
+      setError("Google sign-up could not be started. Please try email registration.");
+      setGoogleBusy(false);
+    }
+  }
 
   const pwError =
     password.length > 0 && password.length < 6 ? "At least 6 characters"
@@ -67,9 +84,30 @@ export default function RegisterPage() {
         </div>
         {type === "seller" && (
           <p className="mt-2 rounded-xl bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900">
-            Seller accounts can login immediately but can only list products after an admin approves you. You can also buyershop right away.
+            Seller accounts can login immediately but can only list products after an admin approves you. You can also buyershop right away. Google sign-up creates a buyer account — use the email form below to register as a seller.
           </p>
         )}
+
+        <button
+          type="button"
+          onClick={googleLogin}
+          disabled={googleBusy || busy}
+          className="mt-5 flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.02.15 3.5 2.7.24.02c2.2-2 3.5-5 3.5-8.8z" />
+            <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5l-.14.01-3.7 2.9-.05.13C3.4 21.3 7.3 24 12 24z" />
+            <path fill="#FBBC05" d="M5.3 14.4c-.24-.7-.38-1.5-.38-2.4s.14-1.7.37-2.4l-.01-.16-3.76-2.9-.12.06C.5 8.4 0 10.1 0 12s.5 3.6 1.4 5.4l3.9-3z" />
+            <path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.4 2.7 1.4 6.6l3.9 3c.9-2.8 3.6-4.9 6.7-4.9z" />
+          </svg>
+          {googleBusy ? "Redirecting to Google…" : "Continue with Google"}
+        </button>
+        <div className="my-4 flex items-center gap-3" aria-hidden="true">
+          <span className="h-px flex-1 bg-slate-200" />
+          <span className="text-xs font-medium text-slate-400">or register with email</span>
+          <span className="h-px flex-1 bg-slate-200" />
+        </div>
+        {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
 
         <form onSubmit={submit} className="mt-5 space-y-4">
           <div><label htmlFor="name" className={labelCls}>Full name</label><input id="name" required value={name} onChange={(e) => setName(e.target.value)} className={inputCls} placeholder="Your name" autoComplete="name" /></div>
@@ -82,8 +120,7 @@ export default function RegisterPage() {
             </p>
           </div>
           <div><label htmlFor="image" className={labelCls}>Profile image URL <span className="font-normal text-slate-400">(optional)</span></label><input id="image" value={image} onChange={(e) => setImage(e.target.value)} className={inputCls} placeholder="https://…" /></div>
-          {error && <p role="alert" className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
-          <button disabled={busy} className={`${btnPrimary} w-full py-3`}>{busy ? "Creating account…" : type === "seller" ? "Create Seller Account" : "Create Buyer Account"}</button>
+          <button disabled={busy || googleBusy} className={`${btnPrimary} w-full py-3`}>{busy ? "Creating account…" : type === "seller" ? "Create Seller Account" : "Create Buyer Account"}</button>
         </form>
         <p className="mt-5 text-center text-sm text-slate-500">Already have an account? <Link href="/login" className="font-semibold text-teal-700 hover:underline">Login</Link></p>
         <p className="mt-3 text-center text-xs text-slate-400">By registering you agree to our <Link href="/terms" className="underline">Terms &amp; Conditions</Link>.</p>
