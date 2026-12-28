@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { apiGet, apiPost, apiPatch } from "@/lib/api";
 import type { ApiResponse, Category, Listing } from "@/lib/types";
 import { btnPrimary, btnGhost, inputCls, labelCls } from "./ui";
+import ImageUpload from "./ImageUpload";
 
 const CONDITIONS = [
   { v: "new", label: "New" },
@@ -26,8 +27,8 @@ export default function ListingForm({ listing }: { listing?: Listing }) {
     condition: listing?.condition || "used",
     price: listing ? String(listing.price) : "",
     location: listing?.location || "",
-    imagesText: (listing?.images || []).join("\n"),
   });
+  const [images, setImages] = useState<string[]>(listing?.images || []);
 
   useEffect(() => {
     apiGet<ApiResponse<Category[]>>("/categories").then((r) => setCats(r.data || [])).catch(() => toast.error("Couldn't load categories"));
@@ -56,7 +57,7 @@ export default function ListingForm({ listing }: { listing?: Listing }) {
       title: form.title.trim(), description: form.description.trim(),
       categoryId: form.categoryId, condition: form.condition,
       price: Number(form.price), location: form.location.trim(),
-      images: form.imagesText.split("\n").map((s) => s.trim()).filter(Boolean),
+      images,
     };
     try {
       if (editing) { await apiPatch(`/listings/${listing._id}`, payload); toast.success("Listing updated"); }
@@ -95,9 +96,7 @@ export default function ListingForm({ listing }: { listing?: Listing }) {
         <div><label htmlFor="lf-loc" className={labelCls}>Location *</label><input id="lf-loc" value={form.location} onChange={set("location")} className={inputCls} placeholder="e.g. Dhaka" />{errMsg("location")}</div>
       </div>
       <div>
-        <label htmlFor="lf-imgs" className={labelCls}>Image URLs <span className="font-normal text-slate-400">(one per line)</span></label>
-        <textarea id="lf-imgs" value={form.imagesText} onChange={set("imagesText")} rows={3} className={inputCls} placeholder={"https://…\nhttps://…"} />
-        <p className="mt-1 text-xs text-slate-400">Paste image links (e.g. from ImgBB). The first image is used as the cover.</p>
+        <ImageUpload value={images} onChange={setImages} multiple label="Listing images" />
       </div>
       {!editing && <p className="rounded-xl bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">New listings start as <strong>pending</strong> and become public only after admin approval.</p>}
       <div className="flex gap-2 pt-1">

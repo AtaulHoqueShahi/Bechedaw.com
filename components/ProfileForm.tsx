@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { apiPatch } from "@/lib/api";
 import { useAuth } from "./AuthProvider";
 import { btnPrimary, inputCls, labelCls } from "./ui";
+import ImageUpload from "./ImageUpload";
 import type { User } from "@/lib/types";
 
 export default function ProfileForm({ sellerMode = false }: { sellerMode?: boolean }) {
@@ -41,7 +42,10 @@ export default function ProfileForm({ sellerMode = false }: { sellerMode?: boole
       </div>
       <div><label htmlFor="pf-email" className={labelCls}>Email</label><input id="pf-email" value={user.email} disabled className={`${inputCls} bg-slate-50 text-slate-500`} /></div>
       <div><label htmlFor="pf-addr" className={labelCls}>Address</label><input id="pf-addr" value={form.address} onChange={set("address")} className={inputCls} placeholder="House, road, area, city" /></div>
-      <div><label htmlFor="pf-img" className={labelCls}>Profile image URL</label><input id="pf-img" value={form.image} onChange={set("image")} className={inputCls} placeholder="https://…" /></div>
+      <div>
+        <ImageUpload label="Profile image" value={form.image ? [form.image] : []} onChange={(urls) => setForm((f) => ({ ...f, image: urls[0] || "" }))} />
+        <div className="mt-3"><label htmlFor="pf-img" className={labelCls}>or paste image URL</label><input id="pf-img" value={form.image} onChange={set("image")} className={inputCls} placeholder="https://…" /></div>
+      </div>
       {sellerMode && (
         <>
           <div><label htmlFor="pf-biz" className={labelCls}>Business name</label><input id="pf-biz" value={form.businessName} onChange={set("businessName")} className={inputCls} /></div>
