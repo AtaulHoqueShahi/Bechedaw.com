@@ -1,5 +1,11 @@
+
 export type Role = "admin" | "user" | "seller";
-export type SellerStatus = "pending" | "approved" | "rejected" | null;
+
+export type SellerStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | null;
 
 export interface User {
   _id: string;
@@ -40,12 +46,33 @@ export interface Listing {
   condition: "new" | "like-new" | "used" | "refurbished";
   location: string;
   sellerId: string;
-  seller?: { _id: string; name: string; image?: string | null; businessName?: string } | null;
-  status: "pending" | "approved" | "rejected" | "sold" | "active" | "deleted";
+  seller?: {
+    _id: string;
+    name: string;
+    image?: string | null;
+    businessName?: string;
+  } | null;
+  status:
+    | "pending"
+    | "approved"
+    | "rejected"
+    | "sold"
+    | "active"
+    | "deleted";
   isFeatured?: boolean;
   views?: number;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface ShippingAddress {
+  name?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  postcode?: string;
+  note?: string;
+  [key: string]: string | undefined;
 }
 
 export interface Order {
@@ -59,13 +86,47 @@ export interface Order {
   amount: number;
   status: string;
   paymentStatus: string;
-  shippingAddress?: Record<string, string>;
-  stripeSessionId?: string | null;
+  shippingAddress?: ShippingAddress;
+
+  // SSLCOMMERZ payment information
+  transactionId?: string | null;
+  paymentMethod?: string | null;
+
   listing?: Listing | null;
-  buyer?: { _id: string; name: string; email: string; image?: string | null } | null;
-  seller?: { _id: string; name: string; email: string; image?: string | null; businessName?: string } | null;
+
+  buyer?: {
+    _id: string;
+    name: string;
+    email: string;
+    image?: string | null;
+  } | null;
+
+  seller?: {
+    _id: string;
+    name: string;
+    email: string;
+    image?: string | null;
+    businessName?: string;
+  } | null;
+
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface PaymentGatewayResponse {
+  sessionKey?: string | null;
+  sessionStatus?: string;
+  validationId?: string | null;
+  bankTransactionId?: string | null;
+  gatewayStatus?: string;
+  gatewayAmount?: string | number;
+  currency?: string;
+  originalCurrency?: string;
+  riskLevel?: string;
+  riskTitle?: string | null;
+  cardType?: string | null;
+  verifiedAt?: string | Date;
+  [key: string]: unknown;
 }
 
 export interface Payment {
@@ -73,13 +134,27 @@ export interface Payment {
   orderId: string;
   transactionId?: string | null;
   amount: number;
+  currency?: string;
   method?: string;
   status: string;
+  gatewayResponse?: PaymentGatewayResponse | null;
   buyerId?: string;
   sellerId?: string;
-  buyer?: { _id: string; name: string; email: string } | null;
-  seller?: { _id: string; name: string; email: string } | null;
+
+  buyer?: {
+    _id: string;
+    name: string;
+    email: string;
+  } | null;
+
+  seller?: {
+    _id: string;
+    name: string;
+    email: string;
+  } | null;
+
   createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Review {
@@ -90,7 +165,13 @@ export interface Review {
   listingId: string;
   rating: number;
   comment: string;
-  reviewer?: { _id: string; name: string; image?: string | null } | null;
+
+  reviewer?: {
+    _id: string;
+    name: string;
+    image?: string | null;
+  } | null;
+
   createdAt?: string;
 }
 
@@ -129,6 +210,8 @@ export interface ApiResponse<T = unknown> {
   message?: string;
   data?: T;
   pagination?: Pagination;
+
+  // SSLCOMMERZ checkout response
   checkoutUrl?: string | null;
-  stripeError?: string | null;
+  transactionId?: string | null;
 }
